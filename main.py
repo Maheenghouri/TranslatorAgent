@@ -1,12 +1,12 @@
 import streamlit as st
 from deep_translator import GoogleTranslator
 
-# ---------- App Setup ----------
+ 
 st.set_page_config(page_title="Translator Agent 🌐", layout="wide")
 st.title("🌐 Translator Agent")
 st.caption("Translate text between many languages. Powered by deep-translator (Google Translate backend).")
 
-# ---------- Supported Languages ----------
+ 
 tmp = GoogleTranslator(source="auto", target="en")
 SUPPORTED = tmp.get_supported_languages(as_dict=True)
 NAME_TO_CODE_CANON = {name.title(): code for name, code in SUPPORTED.items()}
@@ -14,20 +14,20 @@ CODE_TO_NAME_CANON = {code: name.title() for name, code in SUPPORTED.items()}
 AUTO = "Auto Detect"
 ss = st.session_state
 
-# ---------- Session defaults ----------
+ 
 if "source_name" not in ss: ss.source_name = AUTO
 if "target_name" not in ss: ss.target_name = "Urdu" if "Urdu" in NAME_TO_CODE_CANON else list(NAME_TO_CODE_CANON.keys())[0]
 if "input_text"  not in ss: ss.input_text  = ""
 if "output_text" not in ss: ss.output_text = ""
 
-# ---------- APPLY PENDING SWAP (must happen BEFORE widgets are created) ----------
+ 
 if ss.pop("pending_swap_text_to_input", False):
-    # move previous output back to input (if any) and clear output
+    
     if ss.get("output_text", "").strip():
         ss.input_text = ss.output_text
         ss.output_text = ""
 
-# ---------- Helpers ----------
+ 
 def translate_label(s: str, target_code: str) -> str:
     try: return GoogleTranslator(source="en", target=target_code).translate(s)
     except Exception: return s
@@ -52,7 +52,7 @@ def get_display_name_from_code(code: str, localized_map: dict | None):
     name = CODE_TO_NAME_CANON.get(code, code)
     return localized_map.get(name, name) if localized_map else name
 
-# ---------- UI Controls ----------
+ 
 text = st.text_area("Enter text", key="input_text", height=160, placeholder="Type or paste text here…")
 
 with st.sidebar:
@@ -80,16 +80,16 @@ with col2:
     )
 with col3:
     if st.button("⇄ Swap", use_container_width=True):
-        # swap languages first
+        
         if ss.source_name == AUTO:
             ss.source_name = ss.target_name
         else:
             ss.source_name, ss.target_name = ss.target_name, ss.source_name
-        # schedule moving text on the NEXT run (before widgets render)
+        
         ss.pending_swap_text_to_input = True
         st.rerun()
 
-# ---------- Translate ----------
+
 if st.button("Translate"):
     if not ss.input_text.strip():
         st.warning("Please enter some text first.")
